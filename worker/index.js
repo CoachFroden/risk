@@ -15,7 +15,7 @@ function ownerCount(s,i){return s.lands.filter(t=>t.owner===i).length}
 function income(s,i){let n=Math.max(3,Math.floor(ownerCount(s,i)/3));for(let g=0;g<GROUPS.length;g++)if(GROUPS[g].ids.every(id=>s.lands[id].owner===i))n+=GROUPS[g].bonus;return n;}
 function start(s){if(s.players.length<2)fail('Minst to spillere må delta.');if(s.status!=='lobby')fail('Spillet er allerede startet.');let ids=shuffle(REGIONS.map(r=>r.id));s.lands=REGIONS.map(()=>({owner:0,armies:2}));ids.forEach((id,i)=>{s.lands[id].owner=i%s.players.length;});s.status='playing';s.turn=rand(s.players.length);s.reserve=income(s,s.turn);s.phase='reinforce';addLog(s,s.players[s.turn].name+' åpner felttoget.');return s;}
 function canTravel(s,p,a,b){let seen=new Set([a]),q=[a];while(q.length){let x=q.shift();if(x===b)return true;for(const y of REGIONS[x].neighbors)if(!seen.has(y)&&s.lands[y].owner===p){seen.add(y);q.push(y);}}return false}
-function battle(s,p,a,b,x,y){let from=s.lands[a],to=s.lands[b];let ad=Array.from({length:x},()=>rand(6)+1).sort((a,b)=>b-a),dd=Array.from({length:y},()=>rand(6)+1).sort((a,b)=>b-a);let al=0,dl=0;for(let i=0;i<Math.min(x,y);i++){if(ad[i]>dd[i])dl++;else al++;}from.armies-=al;to.armies-=dl;let captured=to.armies===0;if(captured){to.owner=p;const amount=Math.min(x,from.armies-1);to.armies=amount;from.armies-=amount;s.advance={from:a,to:b};}s.last={a,b,ad,dd,al,dl,captured};addLog(s,s.players[p].name+' angriper '+REGIONS[b].name+' · '+al+' / '+dl+' tap'+(captured?' · erobret!':''));if(ownerCount(s,p)===REGIONS.length){s.status='finished';s.winner=p;addLog(s,s.players[p].name+' har vunnet felttoget!');}}
+function battle(s,p,a,b,x,y){let from=s.lands[a],to=s.lands[b];let ad=Array.from({length:x},()=>rand(6)+1).sort((a,b)=>b-a),dd=Array.from({length:y},()=>rand(6)+1).sort((a,b)=>b-a);let al=0,dl=0;for(let i=0;i<Math.min(x,y);i++){if(ad[i]>dd[i])dl++;else al++;}from.armies-=al;to.armies-=dl;let captured=to.armies===0;if(captured){to.owner=p;const amount=Math.min(x,from.armies-1);to.armies=amount;from.armies-=amount;s.advance={from:a,to:b};}s.rollSerial=(s.rollSerial||0)+1;s.last={a,b,ad,dd,al,dl,captured,serial:s.rollSerial};addLog(s,s.players[p].name+' angriper '+REGIONS[b].name+' · '+al+' / '+dl+' tap'+(captured?' · erobret!':''));if(ownerCount(s,p)===REGIONS.length){s.status='finished';s.winner=p;addLog(s,s.players[p].name+' har vunnet felttoget!');}}
 function repairEarlyVictory(s){if(s?.status==='finished'&&Number.isInteger(s.winner)&&s.lands?.length===REGIONS.length&&ownerCount(s,s.winner)<REGIONS.length){const w=s.winner;s.status='playing';s.turn=w;s.winner=null;s.phase='attack';s.reserve=0;s.log=(s.log||[]).filter(x=>x!==s.players[w].name+' har vunnet felttoget!');addLog(s,'Felttoget fortsetter – alle '+REGIONS.length+' territorier må erobres.');return true;}return false;}
 function apply(s,p,act){if(act.type==='start'){if(p!==s.host)fail('Bare verten kan starte.');return start(s)}
  if(s.status!=='playing')fail('Spillet er ikke aktivt.');if(p!==s.turn)fail('Det er ikke din tur.');let a=Number(act.a),b=Number(act.b),n=Number(act.n);const valid=i=>Number.isInteger(i)&&i>=0&&i<REGIONS.length;const own=i=>valid(i)&&s.lands[i].owner===p;const positive=Number.isInteger(n)&&n>0;
@@ -183,8 +183,49 @@ const CSS = `
  body.mobile-game .toast{bottom:8px}
 }
 
+/* Physical dice: six independent pip faces, a perspective camera and a short tumbling animation. */
+.roll-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:14px;background:#050d16c9;backdrop-filter:blur(5px);overflow:auto;overscroll-behavior:contain}
+.roll-table{width:min(100%,620px);max-height:100%;overflow:auto;box-sizing:border-box;text-align:center;padding:clamp(15px,3.5vw,30px);background:radial-gradient(ellipse at 50% 37%,#24454c 0%,#162e39 51%,#0f202c 100%);border:1px solid #b99458;border-radius:17px;box-shadow:0 24px 80px #000b,inset 0 0 0 4px #bf9e5514;color:#faf0db}
+.roll-table h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(23px,4vw,32px);color:#f4d9a4;margin:0 0 6px}
+.roll-route{font-size:13px;color:#c1d2d4;line-height:1.3;margin:0 0 15px;overflow-wrap:anywhere}
+.roll-groups{display:grid;grid-template-columns:1.18fr 1fr;gap:10px;margin:0 0 12px}
+.roll-group{--dieSize:clamp(38px,9vw,64px);min-width:0;border:1px solid #a0b5c826;border-radius:12px;padding:12px 5px 15px;background:linear-gradient(140deg,#ffffff08,#00000021)}
+.roll-group.attack{border-top:2px solid #e6947a}.roll-group.defense{border-top:2px solid #88b6d6}
+.roll-role{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:#ebaa95;margin:0 0 8px}.defense .roll-role{color:#b3d9f0}
+.roll-cubes{display:flex;justify-content:center;align-items:center;gap:clamp(7px,2vw,15px);min-height:calc(var(--dieSize)*1.56);perspective:650px}
+.die-drop{width:var(--dieSize);height:var(--dieSize);position:relative;flex:0 0 var(--dieSize);transform-style:preserve-3d}
+.die-3d{width:100%;height:100%;position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-13deg) rotateY(17deg) rotateX(var(--rx)) rotateY(var(--ry));color:#fff5dd}
+.die-3d.attack,.dice.attack{--face-light:#edaa89;--face-mid:#cc5949;--face-dark:#8f302c;--pip:#fff2d3}
+.die-3d.defense,.dice.defense{--face-light:#c1e0f4;--face-mid:#4f8ac4;--face-dark:#20527e;--pip:#f5fbff}
+.die-face,.dice{box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);align-items:center;justify-items:center;background:linear-gradient(145deg,var(--face-light),var(--face-mid) 54%,var(--face-dark));border:1px solid #ffffff55;box-shadow:inset 0 2px 4px #ffffff44,inset 0 -2px 4px #0005}
+.die-face{position:absolute;inset:0;padding:14%;border-radius:15%;backface-visibility:hidden;transform:var(--axis) translateZ(calc(var(--dieSize)/2))}
+.die-pip{display:block;background:var(--pip);width:61%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 1px 2px #0006,0 1px 1px #fff4}
+.dice{width:29px;height:29px;border-radius:6px;margin:2px;padding:3px;vertical-align:middle;box-shadow:0 2px 3px #0005,inset 0 1px 2px #fff4}.dice.attack,.dice.defense{background:linear-gradient(145deg,var(--face-light),var(--face-mid) 54%,var(--face-dark))}
+.m-dicefaces{display:inline-flex;gap:3px;align-items:center;white-space:nowrap}.m-dicefaces .dice{width:18px;height:18px;margin:0;padding:2px;border-radius:4px}
+.roll-overlay.rolling .die-drop{animation:die-land .76s cubic-bezier(.13,.7,.23,1) both;animation-delay:var(--delay)}
+.roll-overlay.rolling .die-3d{animation:die-tumble .76s cubic-bezier(.09,.44,.25,1) both;animation-delay:var(--delay)}
+@keyframes die-land{0%{transform:translate3d(var(--entry),-31px,-110px) rotateZ(-24deg) scale(.65)}48%{transform:translate3d(0,4px,15px) rotateZ(9deg) scale(1.06)}72%{transform:translate3d(0,-10px,0) rotateZ(-5deg)}100%{transform:translate3d(0,0,0) rotateZ(0)}}
+@keyframes die-tumble{0%{transform:rotateX(-13deg) rotateY(17deg) rotateX(calc(var(--rx) - 720deg)) rotateY(calc(var(--ry) - 660deg))}100%{transform:rotateX(-13deg) rotateY(17deg) rotateX(var(--rx)) rotateY(var(--ry))}}
+.roll-loss{font-size:13px;color:#f2d9c1;font-weight:700;margin-top:9px;min-height:17px}
+.roll-outcome{font-weight:700;font-size:15px;color:#efd6a1;min-height:20px;margin:0 0 14px}
+.roll-overlay.rolling .roll-loss,.roll-overlay.rolling .roll-outcome{visibility:hidden}
+.roll-status{font-size:12px;min-height:16px;color:#aac4c5;margin:0 0 10px}
+.roll-continue{width:min(100%,220px);min-height:42px;border:1px solid #e4c487;border-radius:8px;font-size:15px;font-weight:800;padding:10px 14px;background:linear-gradient(#edcf94,#b88d51);color:#22190f;box-shadow:0 3px 0 #694f30}
+@media(max-width:570px) and (orientation:portrait){
+ .roll-table{max-width:370px;padding:18px 13px}
+ .roll-groups{grid-template-columns:1fr;gap:7px}
+ .roll-group{--dieSize:clamp(36px,12vw,60px);padding:8px 4px 9px}
+ .roll-role{margin-bottom:4px}.roll-cubes{min-height:calc(var(--dieSize)*1.34);gap:17px}.roll-loss{margin-top:5px}
+}
+@media(max-height:470px) and (orientation:landscape){
+ .roll-table{padding:9px 14px}.roll-table h2{font-size:21px}.roll-route{margin-bottom:5px}
+ .roll-group{--dieSize:clamp(34px,10dvh,52px);padding:7px 4px 8px}.roll-role{margin-bottom:2px}.roll-cubes{min-height:calc(var(--dieSize)*1.35)}
+ .roll-groups{margin-bottom:5px}.roll-loss{margin-top:3px}.roll-outcome{margin-bottom:3px}.roll-status{margin-bottom:5px}.roll-continue{min-height:36px;padding:6px 12px}
+}
+@media(prefers-reduced-motion:reduce){.roll-overlay.rolling .die-drop,.roll-overlay.rolling .die-3d{animation:none}}
+
 `;
-const HTML = `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a25"><title>Nordhavn – Kampen om verden</title><style>`+CSS+`</style></head><body><header><div class="brand"><span class="emblem">✥</span><div><h1>Nordhavn</h1><small>Kampen om verden</small></div></div><div class="header-actions"><span class="connection" id="connection"></span><button class="ghost" id="help">Spillregler</button><button class="ghost hidden" id="leave">Meny</button></div></header><main class="main"><div class="intro"><div><div class="eyebrow" id="eyebrow">Felttog over seks verdensdeler</div><h2 id="heading">Erobre verden</h2><p id="subtitle">Samle hæren. Kryss havet. Ta kontroll over verden.</p></div></div><div class="gamebar hidden" id="gamebar"></div><div class="phase-track hidden" id="phaseTrack" aria-label="Turens tre faser"></div><div class="layout"><section class="mapcard"><div class="maphead"><b>Verdenskart</b><select class="mobile-map-region" id="mapRegion" aria-label="Zoom til verdensdel"></select><div class="toolbar"><button class="small" id="minus" aria-label="Zoom ut">−</button><button class="small" id="fit" aria-label="Vis hele kartet"><span class="desktop-fit-label">Hele kartet</span><span class="mobile-fit-label">Hele</span></button><button class="small mobile-focus" id="mapFocus" aria-label="Zoom til valgte territorier">Fokus</button><button class="small" id="plus" aria-label="Zoom inn">+</button></div></div><div class="mapviewport" id="viewport"><div class="mapart" id="map"></div><span class="mobile-map-tip">Klyp for zoom · dra kartet</span></div><div class="mapfoot"><div class="legend"><span><span class="star">★</span> Hovedborg</span><span><i class="dash"></i> Sjøvei</span><span class="mobileHint">Dra kartet</span></div><span>42 territorier · 6 verdensdeler</span></div><div id="continentLegend" class="continent-legend"></div></section><aside class="panel" id="panel"></aside></div></main><div class="toast hidden" id="toast" role="status"></div><div class="modal hidden" id="rules"><div class="modalbox"><h2>Slik spiller du Nordhavn</h2><ul><li>2–6 spillere får automatisk fordelt 42 territorier, med to soldater i hvert.</li><li>Hver tur får du minst tre nye soldater, ellers én per tre territorier. Kontroller en hel verdensdel for ekstra soldater.</li><li>Angrip naboterritorier eller kryss stiplede sjøveier. Angriper kaster inntil tre terninger (én soldat må stå igjen); forsvarer inntil to automatisk. Høyeste kast sammenlignes parvis. Forsvarer vinner ved likt.</li><li>Ved erobring flyttes angrepsstyrken inn. Du kan deretter flytte flere soldater inn.</li><li>Gå til troppeflytting når du vil avslutte angrepene. Du kan gå tilbake til angrep før du faktisk flytter tropper. Du kan foreta én troppeflytting mellom to egne, sammenhengende territorier før du avslutter turen.</li><li>Vinn først når du kontrollerer alle 42 territorier. Hovedborgene gir ikke automatisk seier.</li></ul><p class="subtle">Et selvstendig strategispill med 42 egne regioner og eget verdenskart. Geografisk grunnlag: Natural Earth (public domain).</p><button class="primary" id="closeRules">Lukk</button></div></div><script src="/game.js"></script></body></html>`;
+const HTML = `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a25"><title>Nordhavn – Kampen om verden</title><style>`+CSS+`</style></head><body><header><div class="brand"><span class="emblem">✥</span><div><h1>Nordhavn</h1><small>Kampen om verden</small></div></div><div class="header-actions"><span class="connection" id="connection"></span><button class="ghost" id="help">Spillregler</button><button class="ghost hidden" id="leave">Meny</button></div></header><main class="main"><div class="intro"><div><div class="eyebrow" id="eyebrow">Felttog over seks verdensdeler</div><h2 id="heading">Erobre verden</h2><p id="subtitle">Samle hæren. Kryss havet. Ta kontroll over verden.</p></div></div><div class="gamebar hidden" id="gamebar"></div><div class="phase-track hidden" id="phaseTrack" aria-label="Turens tre faser"></div><div class="layout"><section class="mapcard"><div class="maphead"><b>Verdenskart</b><select class="mobile-map-region" id="mapRegion" aria-label="Zoom til verdensdel"></select><div class="toolbar"><button class="small" id="minus" aria-label="Zoom ut">−</button><button class="small" id="fit" aria-label="Vis hele kartet"><span class="desktop-fit-label">Hele kartet</span><span class="mobile-fit-label">Hele</span></button><button class="small mobile-focus" id="mapFocus" aria-label="Zoom til valgte territorier">Fokus</button><button class="small" id="plus" aria-label="Zoom inn">+</button></div></div><div class="mapviewport" id="viewport"><div class="mapart" id="map"></div><span class="mobile-map-tip">Klyp for zoom · dra kartet</span></div><div class="mapfoot"><div class="legend"><span><span class="star">★</span> Hovedborg</span><span><i class="dash"></i> Sjøvei</span><span class="mobileHint">Dra kartet</span></div><span>42 territorier · 6 verdensdeler</span></div><div id="continentLegend" class="continent-legend"></div></section><aside class="panel" id="panel"></aside></div></main><div class="toast hidden" id="toast" role="status"></div><div class="modal hidden" id="rules"><div class="modalbox"><h2>Slik spiller du Nordhavn</h2><ul><li>2–6 spillere får automatisk fordelt 42 territorier, med to soldater i hvert.</li><li>Hver tur får du minst tre nye soldater, ellers én per tre territorier. Kontroller en hel verdensdel for ekstra soldater.</li><li>Angrip naboterritorier eller kryss stiplede sjøveier. Angriper kaster inntil tre terninger (én soldat må stå igjen); forsvarer inntil to automatisk. Høyeste kast sammenlignes parvis. Forsvarer vinner ved likt.</li><li>Ved erobring flyttes angrepsstyrken inn. Du kan deretter flytte flere soldater inn.</li><li>Gå til troppeflytting når du vil avslutte angrepene. Du kan gå tilbake til angrep før du faktisk flytter tropper. Du kan foreta én troppeflytting mellom to egne, sammenhengende territorier før du avslutter turen.</li><li>Vinn først når du kontrollerer alle 42 territorier. Hovedborgene gir ikke automatisk seier.</li></ul><p class="subtle">Et selvstendig strategispill med 42 egne regioner og eget verdenskart. Geografisk grunnlag: Natural Earth (public domain).</p><button class="primary" id="closeRules">Lukk</button></div></div><div id="rollOverlay" class="roll-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rollHeading"><section class="roll-table"><h2 id="rollHeading">Terningkast</h2><div id="rollStage"></div><div class="roll-status" id="rollStatus" role="status" aria-live="polite"></div><button class="roll-continue" id="rollContinue">Fortsett</button></section></div><script src="/game.js"></script></body></html>`;
 function browser(){
 'use strict';
 const $=id=>document.getElementById(id);
@@ -270,8 +311,48 @@ function mAmount(max){
  qty=Math.max(1,Math.min(qty,max));return '<div class="m-qty"><button class="m-mini" data-action="mQtyDown" data-max="'+max+'" aria-label="Én soldat mindre" '+(qty<=1?'disabled':'')+'>−</button><output id="mQtyLabel" class="m-qty-output">'+qty+'</output><input type="range" id="mobileQty" min="1" max="'+max+'" value="'+qty+'" aria-label="Antall soldater"><button class="m-mini" data-action="mQtyUp" data-max="'+max+'" aria-label="Én soldat mer" '+(qty>=max?'disabled':'')+'>+</button><button class="m-mini" data-action="maxQty" data-max="'+max+'">Maks</button></div>';
 }
 function mButton(action,label,enabled=true,cls='m-action'){return '<button class="'+cls+'" data-action="'+action+'" '+(enabled?'':'disabled')+'>'+label+'</button>';}
+const PIPS=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+const DIE_ORIENT=[[],[0,0],[-90,0],[0,-90],[0,90],[90,0],[0,180]];
+function pipFace(n){return PIPS[n].map(p=>'<i class="die-pip" aria-hidden="true" style="grid-area:'+Math.ceil(p/3)+' / '+((p-1)%3+1)+'"></i>').join('');}
+function miniDice(nums,side){return nums.map(n=>'<span class="dice '+side+'" role="img" aria-label="'+n+'" data-value="'+n+'">'+pipFace(n)+'</span>').join('');}
+function cubeDice(nums,side){
+ const planes=['rotateY(0deg)','rotateX(90deg)','rotateY(90deg)','rotateY(-90deg)','rotateX(-90deg)','rotateY(180deg)'];
+ return nums.map((n,i)=>{
+  const [rx,ry]=DIE_ORIENT[n];
+  return '<div class="die-drop" style="--delay:'+(i*65+(side==='defense'?30:0))+'ms;--entry:'+(i%2?30:-30)+'px"><div class="die-3d '+side+'" role="img" aria-label="Terning '+n+'" data-value="'+n+'" style="--rx:'+rx+'deg;--ry:'+ry+'deg">'+planes.map((axis,j)=>'<div class="die-face" aria-hidden="true" data-face="'+(j+1)+'" style="--axis:'+axis+'">'+pipFace(j+1)+'</div>').join('')+'</div></div>';
+ }).join('');
+}
+let rollActive=false,rollReady=false,rollRevealTimer,rollCloseTimer,rollAnnouncement='';
+function blockRollBackground(on){
+ for(const el of [document.querySelector?.('body > header'),document.querySelector?.('main')])if(el)el.inert=on;
+}
+function closeDiceRoll(){
+ clearTimeout(rollRevealTimer);clearTimeout(rollCloseTimer);
+ rollActive=false;rollReady=false;const overlay=$('rollOverlay');overlay.classList.add('hidden');overlay.classList.remove('rolling');blockRollBackground(false);
+ const action=mobileGame()?'.mobile-controls [data-action="attack"]:not(:disabled)':' .desktop-panel [data-action="attack"]:not(:disabled)';
+ $('panel').querySelector?.(action.trim())?.focus({preventScroll:true});
+}
+function revealDiceRoll(){
+ if(!rollActive||rollReady)return;
+ clearTimeout(rollRevealTimer);rollReady=true;$('rollOverlay').classList.remove('rolling');
+ $('rollStatus').textContent=rollAnnouncement;$('rollContinue').textContent='Fortsett';
+ rollCloseTimer=setTimeout(closeDiceRoll,2400);
+}
+function showDiceRoll(l){
+ if(!l?.ad?.length||!l?.dd?.length)return;
+ clearTimeout(rollRevealTimer);clearTimeout(rollCloseTimer);
+ const overlay=$('rollOverlay');rollActive=true;rollReady=false;
+ const outcome=l.captured?territoryName(l.b)+' erobret!':l.al===0?'Angriperen vant kastet':l.dl===0?'Forsvareren vant kastet':'Begge sider mistet soldater';
+ rollAnnouncement='Angrep '+l.ad.join(', ')+'. Forsvar '+l.dd.join(', ')+'. '+outcome+'.';
+ $('rollStage').innerHTML='<p class="roll-route">'+html(territoryName(l.a))+' → '+html(territoryName(l.b))+'</p><div class="roll-groups"><section class="roll-group attack"><h3 class="roll-role">Angriper</h3><div class="roll-cubes">'+cubeDice(l.ad,'attack')+'</div><div class="roll-loss">'+l.al+' mistet</div></section><section class="roll-group defense"><h3 class="roll-role">Forsvarer</h3><div class="roll-cubes">'+cubeDice(l.dd,'defense')+'</div><div class="roll-loss">'+l.dl+' mistet</div></section></div><div class="roll-outcome">'+html(outcome)+'</div>';
+ $('rollStatus').textContent='Terningene trilles …';$('rollContinue').textContent='Vis resultat';
+ overlay.classList.remove('hidden');overlay.classList.add('rolling');blockRollBackground(true);$('rollContinue').focus?.({preventScroll:true});
+ if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)revealDiceRoll();else rollRevealTimer=setTimeout(revealDiceRoll,980);
+}
+$('rollContinue').onclick=()=>{if(rollReady)closeDiceRoll();else revealDiceRoll();};
+document.addEventListener('keydown',e=>{if(!rollActive)return;if(e.key==='Escape'){e.preventDefault();closeDiceRoll();}else if(e.key==='Tab'){e.preventDefault();$('rollContinue').focus?.({preventScroll:true});}});
 function mResult(){
- if(!state.last)return '';let l=state.last,face=n=>['','⚀','⚁','⚂','⚃','⚄','⚅'][n],a=l.ad.map(face).join(''),d=l.dd.map(face).join('');
+ if(!state.last)return '';let l=state.last,a=miniDice(l.ad,'attack'),d=miniDice(l.dd,'defense');
  return '<div class="m-result"><strong>'+html(territoryName(l.b))+(l.captured?' erobret':'')+'</strong><span class="m-dicefaces" aria-label="Angrep '+l.ad.join(', ')+'; forsvar '+l.dd.join(', ')+'">'+a+' / '+d+'</span><span>Tap '+l.al+' / '+l.dl+'</span></div>';
 }
 function mobilePanel(){
@@ -285,7 +366,7 @@ function mobilePanel(){
   body+='<div class="m-title"><strong>Angrip fienden</strong><small>Velg fra og mål</small></div><div class="m-fields">'+mobileTerritorySelect('mobileSource','Angrip fra',sources,selected,'Velg område')+mobileTerritorySelect('mobileTarget','Fiendtlig mål',targets,target,selected<0?'Velg fra først':'Velg mål')+'</div>';
   let max=selected>=0&&own(selected)?Math.max(1,Math.min(3,units(selected)-1)):3;
   diceChoice=Math.max(1,Math.min(diceChoice,max));
-  body+='<div class="m-row"><label class="m-dice" aria-label="Angrepsterninger"><select id="mobileDice" aria-label="Angrepsterninger">'+Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'" '+(diceChoice===i+1?'selected':'')+'>'+(i+1)+' 🎲</option>').join('')+'</select></label>'+mButton('attack','⚔ Kast terningene',ready)+'</div>';
+  body+='<div class="m-row"><label class="m-dice" aria-label="Angrepsterninger"><select id="mobileDice" aria-label="Angrepsterninger">'+Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'" '+(diceChoice===i+1?'selected':'')+'>'+(i+1)+' stk</option>').join('')+'</select></label>'+mButton('attack','⚔ Kast terningene',ready)+'</div>';
   body+=mResult();
   if(state.advance&&units(state.advance.from)>1){
    body+='<div class="m-advance"><span>'+html(territoryName(state.advance.to))+' · '+units(state.advance.to)+' soldater</span>'+mButton('toggleMobileAdvance',mobileAdvanceOpen?'Lukk':'Flytt flere inn',true,'m-next')+'</div>';
@@ -340,7 +421,7 @@ function render(){
  }
  else body+='<h2>Avslutt turen</h2><div class="phase-instruction">Troppeflyttingen er utført. Du er ferdig med angrep og flytting i denne turen.</div><button class="primary" data-action="end">Avslutt turen</button>';
  if(mode==='local'&&playable())body+='<p class="note">Lokal modus: Gi enheten videre når turen er ferdig.</p>';
- if(state.last){const l=state.last;const dice=(nums,cl)=>nums.map(n=>'<span class="dice '+cl+'" aria-label="'+n+'">'+['','⚀','⚁','⚂','⚃','⚄','⚅'][n]+'</span>').join('');body+='<div class="rollcard"><h3>'+html(territoryName(l.b))+(l.captured?' erobret!':' – kampresultat')+'</h3><div class="dice-row"><div><small>Angrep</small><br>'+dice(l.ad,'attack')+'</div><div><small>Forsvar</small><br>'+dice(l.dd,'defense')+'</div></div><div class="losses"><span>Tap: '+l.al+'</span><span>Tap: '+l.dl+'</span></div></div>';}
+ if(state.last){const l=state.last;const dice=miniDice;body+='<div class="rollcard"><h3>'+html(territoryName(l.b))+(l.captured?' erobret!':' – kampresultat')+'</h3><div class="dice-row"><div><small>Angrep</small><br>'+dice(l.ad,'attack')+'</div><div><small>Forsvar</small><br>'+dice(l.dd,'defense')+'</div></div><div class="losses"><span>Tap: '+l.al+'</span><span>Tap: '+l.dl+'</span></div></div>';}
  if(state.log.length)body+='<div class="log"><div class="eyebrow">Siste hendelser</div>'+state.log.slice(0,6).map(l=>'<div>'+html(l)+'</div>').join('')+'</div>';
  p.innerHTML='<div class="desktop-panel">'+body+'</div>'+mobilePanel();
  if(mobileGame()&&typeof requestAnimationFrame==='function')requestAnimationFrame(applyCamera);
@@ -348,10 +429,11 @@ function render(){
 function amountControl(max,label){qty=Math.max(1,Math.min(qty,max));return '<label class="field">'+label+' · <strong id="qtyLabel">'+qty+'</strong><input class="quantity" type="range" min="1" max="'+max+'" value="'+qty+'" id="quantity"></label><div class="actions"><button class="small" data-action="minQty">1</button><button class="small" data-action="maxQty" data-max="'+max+'">Maks '+max+'</button></div>';}
 async function request(path,body){let resp=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','x-player-key':key},body:body?JSON.stringify(body):undefined,cache:'no-store'});let j=await resp.json();if(!resp.ok)throw Error(j.error||'Noe gikk galt.');return j}
 function clearSelection(){selected=-1;target=-1;qty=1;diceChoice=3;mobileAdvanceOpen=false;}
-async function update(act){if(busy)return;busy=true;try{let oldPhase=state.phase,oldTurn=state.turn;if(mode==='local'){let copy=structuredClone(state);apply(copy,copy.turn,act);state=copy;}else{let r=await request('/api/'+room,act);state=r.state;}if(oldPhase!==state.phase||oldTurn!==state.turn||act.type==='start'||act.type==='fortify'){clearSelection()}else if(act.type==='attack'&&state.last?.captured){selected=state.last.b;target=-1;qty=1;}else if(act.type==='reinforce')qty=1;
- if(act.type==='attack'){diceChoice=3;mobileAdvanceOpen=false;}if(act.type==='advance')mobileAdvanceOpen=false;storeLocal();render();if(act.type==='attack'&&state.last?.captured)toast(territoryName(state.last.b)+' erobret!');}
+async function update(act){if(busy||rollActive)return;busy=true;try{let oldPhase=state.phase,oldTurn=state.turn;if(mode==='local'){let copy=structuredClone(state);apply(copy,copy.turn,act);state=copy;}else{let r=await request('/api/'+room,act);state=r.state;}if(oldPhase!==state.phase||oldTurn!==state.turn||act.type==='start'||act.type==='fortify'){clearSelection()}else if(act.type==='attack'&&state.last?.captured){selected=state.last.b;target=-1;qty=1;}else if(act.type==='reinforce')qty=1;
+ if(act.type==='attack'){diceChoice=3;mobileAdvanceOpen=false;}if(act.type==='advance')mobileAdvanceOpen=false;storeLocal();render();if(act.type==='attack'&&state.last)showDiceRoll(state.last);}
  catch(e){toast(e.message)}finally{busy=false;}}
 function select(id){
+ if(rollActive)return;
  if(!state||!state.lands.length){let r=REGIONS[id];toast(r.name+' · '+GROUPS[r.group].n+(r.capital?' · Hovedborg':''));return;}
  if(!playable()){let t=state.lands[id];toast(territoryName(id)+' · '+state.players[t.owner].name+' · '+t.armies+' soldater');return;}
  if(state.phase==='reinforce'){if(!own(id)){toast('Velg et territorium du eier.');return;}selected=id;target=-1;qty=1;}
@@ -383,7 +465,7 @@ function updateMobileQty(value,max){qty=Math.max(1,Math.min(Number(value)||1,Num
 $('panel').addEventListener('input',e=>{let t=e.target;if(t.id==='mobileQty'){updateMobileQty(t.value,t.max);return;}if(t.id==='name')onlineName=t.value;if(t.id==='joinCode')joinCode=t.value;if(t.dataset.localname!==undefined)localNames[Number(t.dataset.localname)]=t.value;if(t.id==='quantity'){qty=Number(t.value);$('qtyLabel').textContent=qty;const btn=$('panel').querySelector('[data-action="reinforce"],[data-action="advance"]');if(btn)btn.textContent=(btn.dataset.action==='reinforce'?'Plasser ':'Flytt ')+qty+' soldat'+(qty===1?'':'er')+(btn.dataset.action==='advance'?' inn':'');}});
 $('panel').addEventListener('change',e=>{let t=e.target;if(t.id==='localCount'){localCount=Number(t.value);render()}if(t.id==='diceChoice'||t.id==='mobileDice')diceChoice=Number(t.value);if(t.id==='mobileSource')selectMobileSource(t.value);if(t.id==='mobileTarget')selectMobileTarget(t.value)});
 $('panel').addEventListener('click',async e=>{
- const btn=e.target.closest('[data-action]');if(!btn||busy)return;let action=btn.dataset.action;if(action==='home'){state=null;view='home';mode=null;clearSelection();render();return}
+ const btn=e.target.closest('[data-action]');if(!btn||busy||rollActive)return;let action=btn.dataset.action;if(action==='home'){state=null;view='home';mode=null;clearSelection();render();return}
  if(action==='local'){view='local';render();return}
  if(action==='start-local'){try{state=newState(cleanName(localNames[0]||PLAYER_NAMES[0]),'');for(let i=1;i<localCount;i++)state.players.push({name:cleanName(localNames[i]||PLAYER_NAMES[i]),key:''});start(state);mode='local';clearSelection();storeLocal();render()}catch(e){toast(e.message)}return}
  if(action==='resume-local'){try{state=JSON.parse(localStorage.getItem('nordhavn-local-world42'));mode='local';const reopened=repairEarlyVictory(state);clearSelection();if(reopened)storeLocal();render();if(reopened)toast('Spillet fortsetter! Alle 42 territorier må erobres.')}catch(e){toast('Kunne ikke gjenoppta spillet.')}return}
@@ -426,7 +508,7 @@ function endPointer(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.po
 viewport.addEventListener('pointerup',endPointer);viewport.addEventListener('pointercancel',endPointer);
 if(typeof window!=='undefined')window.addEventListener('resize',()=>{const wasMobile=mobileWasActive;refreshMobileLayout();if(wasMobile!==mobileWasActive)mapRender();else if(mobileGame())applyCamera();else if(zoom===null)$('map').style.width='';});
 
-async function pollRoom(force=false){if(mode!=='online'||!state||busy||pollBusy||document.hidden||state.status==='finished'||(!force&&state.status==='playing'&&state.turn===state.me))return;pollBusy=true;const thisRoom=room;try{let r=await request('/api/'+room);if(mode!=='online'||room!==thisRoom||busy)return;if(JSON.stringify(state)!==JSON.stringify(r.state)){let old=state;state=r.state;if(old.phase!==state.phase||old.turn!==state.turn||old.status!==state.status)clearSelection();render()}$('connection').textContent='● Spillrom '+room;}catch(e){if(mode==='online')$('connection').textContent='Forbindelsen avbrutt – prøver igjen';}finally{pollBusy=false;}}
+async function pollRoom(force=false){if(mode!=='online'||!state||busy||pollBusy||document.hidden||state.status==='finished'||(!force&&state.status==='playing'&&state.turn===state.me))return;pollBusy=true;const thisRoom=room;try{let r=await request('/api/'+room);if(mode!=='online'||room!==thisRoom||busy)return;if(JSON.stringify(state)!==JSON.stringify(r.state)){let old=state;state=r.state;if(old.phase!==state.phase||old.turn!==state.turn||old.status!==state.status)clearSelection();render();if(state.last?.serial&&state.last.serial!==old.last?.serial)showDiceRoll(state.last);else if(rollActive&&playable()&&old.turn!==state.turn)closeDiceRoll();}$('connection').textContent='● Spillrom '+room;}catch(e){if(mode==='online')$('connection').textContent='Forbindelsen avbrutt – prøver igjen';}finally{pollBusy=false;}}
 setInterval(()=>pollRoom(),6000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollRoom(true)});
 

@@ -142,3 +142,80 @@ await click('backToAttack');
 assert.match(mobileMarkup(),/data-action="attack"/);
 assert.equal(JSON.parse(saved.get('nordhavn-local-world42')).phase,'attack');
 console.log('Mobile source and target selection, focus, map reset, continent zoom, and reversible phase: passed.');
+
+// Roll overlay: exact engine results, five three-dimensional dice, correct pip
+// layout and orientations, input lock, skip animation and dismiss.
+const rollFixture=structuredClone(legacy);
+rollFixture.status='playing';rollFixture.winner=null;rollFixture.phase='attack';
+rollFixture.lands[targetRegion.id].armies=2;rollFixture.last=null;
+saved.set('nordhavn-local-world42',JSON.stringify(rollFixture));
+browserContext.matchMedia=q=>({matches:!q.includes('prefers-reduced-motion')});
+const overlayClasses=new Set(['hidden']);
+element('rollOverlay').classList={add:x=>overlayClasses.add(x),remove:x=>overlayClasses.delete(x)};
+let scheduled=new Map(),timerId=0;
+browserContext.setTimeout=(fn,ms)=>{scheduled.set(++timerId,{fn,ms});return timerId;};
+browserContext.clearTimeout=id=>scheduled.delete(id);
+await click('resume-local');
+change('mobileSource',sourceRegion);change('mobileTarget',targetRegion.id);
+change('mobileDice',3);
+let forced=[5,3,1,4,2];browserContext.crypto={getRandomValues(buffer){buffer.fill(forced.shift()??0);return buffer;}};
+await click('attack');
+let rolled=JSON.parse(saved.get('nordhavn-local-world42'));
+assert.deepEqual(rolled.last.ad,[6,4,2]);
+assert.deepEqual(rolled.last.dd,[5,3]);
+assert.equal(rolled.last.al,0);
+assert.equal(rolled.last.dl,2);
+assert.ok(rolled.last.serial>0);
+assert.equal(rolled.last.captured,true);
+assert.equal(overlayClasses.has('hidden'),false);
+assert.equal(overlayClasses.has('rolling'),true);
+assert.equal(element('rollContinue').textContent,'Vis resultat');
+let rollMarkup=element('rollStage').innerHTML;
+assert.equal((rollMarkup.match(/class="die-3d /g)||[]).length,5);
+assert.equal((rollMarkup.match(/class="die-face"/g)||[]).length,30);
+assert.deepEqual(Array.from(rollMarkup.matchAll(/class="die-3d (attack|defense)"[^>]*data-value="(\d)"/g),m=>[m[1],Number(m[2])]),[['attack',6],['attack',4],['attack',2],['defense',5],['defense',3]]);
+assert.match(rollMarkup,/data-value="6" style="--rx:0deg;--ry:180deg"/);
+assert.match(rollMarkup,/data-value="2" style="--rx:-90deg;--ry:0deg"/);
+assert.match(rollMarkup,/data-value="3" style="--rx:0deg;--ry:-90deg"/);
+assert.match(rollMarkup,/2 mistet/);
+assert.match(rollMarkup,/erobret!/);
+await click('fortifyPhase');
+assert.equal(JSON.parse(saved.get('nordhavn-local-world42')).phase,'attack','Gameplay blocked while the dice are in view');
+element('rollContinue').onclick();
+assert.equal(overlayClasses.has('rolling'),false);
+assert.equal(element('rollContinue').textContent,'Fortsett');
+assert.match(element('rollStatus').textContent,/Angrep 6, 4, 2. Forsvar 5, 3/);
+assert.ok([...scheduled.values()].some(t=>t.ms===2400));
+element('rollContinue').onclick();
+assert.equal(overlayClasses.has('hidden'),true);
+await click('fortifyPhase');
+assert.equal(JSON.parse(saved.get('nordhavn-local-world42')).phase,'fortify');
+assert.match(element('panel').innerHTML,/class="dice attack"[^>]*data-value="6"/);
+console.log('3D dice: actual engine results, six faces per die, pip values, animation dismissal and action lock: passed.');
+
+// A second online client animates only a newly received roll, not an old
+// battle on reconnect or the same roll when later troops are moved.
+const onlineElems={},onlineSaved=new Map([['nordhavn-room-world42',JSON.stringify({room:'123456',key:'observer'})]]);
+const onlineElement=id=>onlineElems[id]??={innerHTML:'',textContent:'',style:{},dataset:{},handlers:{},addEventListener(type,fn){this.handlers[type]=fn},classList:{add(){},remove(){},toggle(){}}};
+const onlineClasses=new Set(['hidden']);onlineElement('rollOverlay').classList={add:x=>onlineClasses.add(x),remove:x=>onlineClasses.delete(x)};
+let onlinePoll,remote={...structuredClone(rollFixture),me:1,turn:0,last:null};
+let onlineContext={...browserContext,
+ matchMedia:()=>({matches:false}),
+ document:{hidden:false,getElementById:onlineElement,addEventListener(){}},
+ localStorage:{getItem:k=>onlineSaved.get(k)||null,setItem:(k,v)=>onlineSaved.set(k,v)},
+ fetch:async()=>({ok:true,json:async()=>({state:structuredClone(remote)})}),
+ setInterval:fn=>{onlinePoll=fn},setTimeout(){},clearTimeout(){}
+};
+vm.createContext(onlineContext);vm.runInContext(client,onlineContext);
+await onlineElement('panel').handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
+assert.equal(onlineClasses.has('hidden'),true);
+remote={...structuredClone(rolled),me:1,turn:0};
+await onlinePoll();
+assert.equal(onlineClasses.has('hidden'),false);
+assert.match(onlineElement('rollStage').innerHTML,/data-value="6"/);
+onlineElement('rollContinue').onclick();onlineElement('rollContinue').onclick();
+assert.equal(onlineClasses.has('hidden'),true);
+remote.lands[sourceRegion].armies--;remote.lands[targetRegion.id].armies++;
+await onlinePoll();
+assert.equal(onlineClasses.has('hidden'),true,'Same roll must not animate again after troop movement');
+console.log('Online observer: newly received rolls animate exactly once: passed.');
