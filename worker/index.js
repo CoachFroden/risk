@@ -91,13 +91,106 @@ const CSS = `
 .panel[data-phase] .quantity{accent-color:var(--phase-accent)}
 @media(max-width:760px){.phase-track{gap:5px;margin-bottom:10px}.phase-track .phase-tile{padding:8px 5px;gap:5px;flex-direction:column;text-align:center}.phase-track .phase-tile.current{padding:7px 4px}.phase-track .phase-symbol{width:29px;height:29px;font-size:19px;border-radius:6px}.phase-track .phase-text{gap:2px}.phase-track .phase-label{font-size:12px}.phase-track .phase-status{font-size:11px}.phase-instruction{font-size:14px}}
 
+.mobile-controls,.mobile-map-region,.mobile-focus,.mobile-fit-label,.mobile-map-tip{display:none}
+@media(max-width:760px), (max-width:1000px) and (orientation:landscape) and (pointer:coarse){
+ body.mobile-game{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ body.mobile-game>header{flex:0 0 auto;min-height:42px;padding:5px 10px;gap:6px}
+ body.mobile-game .brand{gap:5px}body.mobile-game .brand .emblem{width:29px;height:29px;font-size:16px}
+ body.mobile-game .brand h1{font-size:16px;letter-spacing:.07em}body.mobile-game .brand small{display:none}
+ body.mobile-game .header-actions{gap:5px}body.mobile-game .header-actions .ghost{padding:6px 8px;font-size:12px;min-height:31px}
+ body.mobile-game #connection{display:none}
+ body.mobile-game .main{width:100%;height:auto;max-width:none;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;padding:6px 7px max(6px,env(safe-area-inset-bottom));gap:5px}
+ body.mobile-game .intro{flex:none;margin:0;min-height:24px;align-items:center}
+ body.mobile-game .intro>div{display:flex;align-items:center;gap:8px;min-width:0}
+ body.mobile-game .intro .eyebrow{font-size:10px;white-space:nowrap}
+ body.mobile-game .intro h2{font-size:19px;margin:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.mobile-game .intro p{display:none}
+ body.mobile-game .gamebar{flex:none;display:flex;gap:5px;margin:0;overflow-x:auto;scrollbar-width:none}
+ body.mobile-game .gamebar::-webkit-scrollbar{display:none}
+ body.mobile-game .gamebar .player{flex:1 0 auto;gap:5px;min-width:112px;padding:5px 7px;border-radius:6px;min-height:36px}
+ body.mobile-game .gamebar .playername{font-size:12px;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.mobile-game .gamebar .pcolor{width:9px;height:9px;flex:none}
+ body.mobile-game .gamebar .pmeta{font-size:10px;line-height:1.1;margin-left:auto}
+ body.mobile-game .phase-track{flex:none;margin:0;gap:4px}
+ body.mobile-game .phase-track .phase-tile{flex-direction:row;justify-content:center;gap:4px;padding:5px 3px;min-height:32px;border-radius:6px}
+ body.mobile-game .phase-track .phase-tile.current{padding:4px 2px}
+ body.mobile-game .phase-track .phase-symbol{width:20px;height:20px;font-size:13px;border-radius:4px}
+ body.mobile-game .phase-track .phase-text{gap:1px;text-align:left}
+ body.mobile-game .phase-track .phase-label{font-size:11px;white-space:nowrap}
+ body.mobile-game .phase-track .phase-status{font-size:9px}
+ body.mobile-game .layout{display:flex;flex-direction:column;flex:1;gap:5px;min-height:0}
+ body.mobile-game .mapcard{flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;border-radius:8px;overflow:hidden}
+ body.mobile-game .maphead{height:36px;min-height:36px;flex:none;padding:3px 6px;gap:4px}
+ body.mobile-game .maphead>b{display:none}
+ body.mobile-game .mobile-map-region{display:block;min-width:0;max-width:50%;font-size:16px;border:1px solid #4c6471;color:#e9e4d7;background:#152936;border-radius:5px;padding:4px 3px;min-height:29px}
+ body.mobile-game .maphead .toolbar{gap:3px;margin-left:auto}
+ body.mobile-game .maphead .toolbar button{min-width:29px;height:29px;min-height:29px;padding:2px 6px;font-size:12px}
+ body.mobile-game .mobile-focus{display:block}
+ body.mobile-game .desktop-fit-label{display:none}
+ body.mobile-game .mobile-fit-label{display:inline}
+ body.mobile-game .mapviewport{flex:1;min-height:0;max-height:none;position:relative;overflow:hidden;touch-action:none;overscroll-behavior:none}
+ body.mobile-game .mapart{min-width:0!important;width:100%!important;height:100%;aspect-ratio:auto;overflow:hidden}
+ body.mobile-game .mapart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+ body.mobile-game .mapfoot,body.mobile-game #continentLegend{display:none}
+ body.mobile-game .mobile-map-tip{display:block;position:absolute;z-index:3;bottom:4px;left:5px;pointer-events:none;background:#0e1f29d9;border-radius:4px;padding:3px 5px;font-size:10px;color:#c9d9df}
+ body.mobile-game .panel{width:100%;flex:0 0 auto;max-height:min(45dvh,340px);min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 9px;border-radius:8px;scrollbar-width:thin}
+ body.mobile-game .desktop-panel{display:none}body.mobile-game .mobile-controls{display:block}
+ body.mobile-game .mobile-controls .m-title{display:flex;justify-content:space-between;align-items:baseline;gap:7px;margin-bottom:5px}
+ body.mobile-game .mobile-controls .m-title strong{font-size:14px;color:var(--phase-accent,#e3c18b)}
+ body.mobile-game .mobile-controls .m-title small{font-size:11px;color:#c8d5d7;text-align:right}
+ body.mobile-game .mobile-controls .m-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:5px}
+ body.mobile-game .mobile-controls .m-fields.single{grid-template-columns:minmax(0,1fr)}
+ body.mobile-game .mobile-controls label{font-size:11px;color:#c6d4d7;font-weight:650;display:block;min-width:0}
+ body.mobile-game .mobile-controls select{font-size:16px;min-height:35px;height:35px;display:block;width:100%;min-width:0;margin:2px 0 0;padding:4px 5px;background:#10242e;color:#f0ede5;border:1px solid #4b6470;border-radius:6px;outline:none}
+ body.mobile-game .mobile-controls select:disabled{opacity:.55}
+ body.mobile-game .mobile-controls .m-row{display:flex;align-items:center;gap:5px;min-width:0;margin-top:5px}
+ body.mobile-game .mobile-controls .m-row>*{flex:1 1 0;min-width:0}
+ body.mobile-game .mobile-controls .m-row .m-mini{flex:0 0 auto}
+ body.mobile-game .mobile-controls button{width:auto;border:1px solid #57717e;border-radius:6px;min-height:35px;margin:0;padding:6px 8px;font-size:13px;font-weight:750;background:#223a46;color:#e8eef0;line-height:1.15;box-shadow:none}
+ body.mobile-game .mobile-controls button:disabled{opacity:.4}
+ body.mobile-game .mobile-controls button.m-action{background:var(--phase-action,#427a60);border-color:var(--phase-accent,#92c5ad);color:#fff}
+ body.mobile-game .mobile-controls button.m-end{background:#8c6b37;color:#fff6dc;border-color:#cba269}
+ body.mobile-game .mobile-controls button.m-next{background:#204252;color:#cdeaff;border-color:#6595b0}
+ body.mobile-game .mobile-controls button.m-back{background:#392c31;color:#ffc8bb;border-color:#c18275}
+ body.mobile-game .mobile-controls button.m-mini{min-width:30px;flex:none;padding:5px 7px;font-size:12px}
+ body.mobile-game .mobile-controls .m-qty{display:flex;align-items:center;gap:5px;margin-top:5px;min-width:0}
+ body.mobile-game .mobile-controls .m-qty-output{font-size:16px;color:#f5e1b6;min-width:30px;flex:none;text-align:center;font-weight:800}
+ body.mobile-game .mobile-controls .m-qty input{flex:1;min-width:25px;height:24px;margin:0;accent-color:var(--phase-accent,#bde1c5)}
+ body.mobile-game .mobile-controls .m-qty button{flex:none;height:32px;min-height:32px;padding:4px 7px}
+ body.mobile-game .mobile-controls .m-dice{flex:0 0 85px}
+ body.mobile-game .mobile-controls .m-dice select{margin:0}
+ body.mobile-game .mobile-controls .m-result{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:5px;padding:5px 6px;background:#0f242e;border:1px solid #36505a;border-radius:5px;color:#dce7e9;font-size:11px}
+ body.mobile-game .mobile-controls .m-result strong{color:#f4d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.mobile-game .mobile-controls .m-dicefaces{white-space:nowrap;font-size:16px;line-height:1}
+ body.mobile-game .mobile-controls .m-advance{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:5px;font-size:11px}
+ body.mobile-game .mobile-controls .m-advance button{font-size:11px;min-height:28px;padding:4px 6px}
+ body.mobile-game .mobile-controls .m-note{font-size:11px;color:#bccdd2;margin:4px 0;line-height:1.3}
+ body.mobile-game .mobile-controls .m-wait{font-size:14px;line-height:1.5;margin:3px 0}
+ body.mobile-game .mobile-controls .m-log{margin-top:6px;font-size:11px;color:#c0d0d5}
+ body.mobile-game .mobile-controls .m-log summary{cursor:pointer;color:#a7bfc8}
+ body.mobile-game .mobile-controls .m-log div{padding:3px 0;border-top:1px solid #364d58}
+ body.mobile-game .toast{bottom:calc(45dvh + 8px);left:50%;max-width:95%;font-size:13px;z-index:12}
+}
+@media(max-width:1000px) and (orientation:landscape) and (pointer:coarse){
+ body.mobile-game .layout{flex-direction:row}
+ body.mobile-game .mapcard{flex:1 1 0;width:auto}
+ body.mobile-game .panel{flex:0 0 min(42%,350px);max-height:none;width:auto;align-self:stretch}
+ body.mobile-game .intro{min-height:19px}body.mobile-game .intro h2{font-size:17px}
+ body.mobile-game .gamebar .player{min-height:28px;padding:3px 6px}
+ body.mobile-game .phase-track .phase-tile{min-height:27px;padding:3px}
+ body.mobile-game .phase-track .phase-tile.current{padding:2px}
+ body.mobile-game .phase-track .phase-status{display:none}
+ body.mobile-game .toast{bottom:8px}
+}
+
 `;
-const HTML = `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a25"><title>Nordhavn – Kampen om verden</title><style>`+CSS+`</style></head><body><header><div class="brand"><span class="emblem">✥</span><div><h1>Nordhavn</h1><small>Kampen om verden</small></div></div><div class="header-actions"><span class="connection" id="connection"></span><button class="ghost" id="help">Spillregler</button><button class="ghost hidden" id="leave">Meny</button></div></header><main class="main"><div class="intro"><div><div class="eyebrow" id="eyebrow">Felttog over seks verdensdeler</div><h2 id="heading">Erobre verden</h2><p id="subtitle">Samle hæren. Kryss havet. Ta kontroll over verden.</p></div></div><div class="gamebar hidden" id="gamebar"></div><div class="phase-track hidden" id="phaseTrack" aria-label="Turens tre faser"></div><div class="layout"><section class="mapcard"><div class="maphead"><b>Verdenskart</b><div class="toolbar"><button class="small" id="minus" aria-label="Zoom ut">−</button><button class="small" id="fit" aria-label="Vis hele kartet">Hele kartet</button><button class="small" id="plus" aria-label="Zoom inn">+</button></div></div><div class="mapviewport" id="viewport"><div class="mapart" id="map"></div></div><div class="mapfoot"><div class="legend"><span><span class="star">★</span> Hovedborg</span><span><i class="dash"></i> Sjøvei</span><span class="mobileHint">Dra kartet</span></div><span>42 territorier · 6 verdensdeler</span></div><div id="continentLegend" class="continent-legend"></div></section><aside class="panel" id="panel"></aside></div></main><div class="toast hidden" id="toast" role="status"></div><div class="modal hidden" id="rules"><div class="modalbox"><h2>Slik spiller du Nordhavn</h2><ul><li>2–6 spillere får automatisk fordelt 42 territorier, med to soldater i hvert.</li><li>Hver tur får du minst tre nye soldater, ellers én per tre territorier. Kontroller en hel verdensdel for ekstra soldater.</li><li>Angrip naboterritorier eller kryss stiplede sjøveier. Angriper kaster inntil tre terninger (én soldat må stå igjen); forsvarer inntil to automatisk. Høyeste kast sammenlignes parvis. Forsvarer vinner ved likt.</li><li>Ved erobring flyttes angrepsstyrken inn. Du kan deretter flytte flere soldater inn.</li><li>Gå til troppeflytting når du vil avslutte angrepene. Du kan gå tilbake til angrep før du faktisk flytter tropper. Du kan foreta én troppeflytting mellom to egne, sammenhengende territorier før du avslutter turen.</li><li>Vinn først når du kontrollerer alle 42 territorier. Hovedborgene gir ikke automatisk seier.</li></ul><p class="subtle">Et selvstendig strategispill med 42 egne regioner og eget verdenskart. Geografisk grunnlag: Natural Earth (public domain).</p><button class="primary" id="closeRules">Lukk</button></div></div><script src="/game.js"></script></body></html>`;
+const HTML = `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a25"><title>Nordhavn – Kampen om verden</title><style>`+CSS+`</style></head><body><header><div class="brand"><span class="emblem">✥</span><div><h1>Nordhavn</h1><small>Kampen om verden</small></div></div><div class="header-actions"><span class="connection" id="connection"></span><button class="ghost" id="help">Spillregler</button><button class="ghost hidden" id="leave">Meny</button></div></header><main class="main"><div class="intro"><div><div class="eyebrow" id="eyebrow">Felttog over seks verdensdeler</div><h2 id="heading">Erobre verden</h2><p id="subtitle">Samle hæren. Kryss havet. Ta kontroll over verden.</p></div></div><div class="gamebar hidden" id="gamebar"></div><div class="phase-track hidden" id="phaseTrack" aria-label="Turens tre faser"></div><div class="layout"><section class="mapcard"><div class="maphead"><b>Verdenskart</b><select class="mobile-map-region" id="mapRegion" aria-label="Zoom til verdensdel"></select><div class="toolbar"><button class="small" id="minus" aria-label="Zoom ut">−</button><button class="small" id="fit" aria-label="Vis hele kartet"><span class="desktop-fit-label">Hele kartet</span><span class="mobile-fit-label">Hele</span></button><button class="small mobile-focus" id="mapFocus" aria-label="Zoom til valgte territorier">Fokus</button><button class="small" id="plus" aria-label="Zoom inn">+</button></div></div><div class="mapviewport" id="viewport"><div class="mapart" id="map"></div><span class="mobile-map-tip">Klyp for zoom · dra kartet</span></div><div class="mapfoot"><div class="legend"><span><span class="star">★</span> Hovedborg</span><span><i class="dash"></i> Sjøvei</span><span class="mobileHint">Dra kartet</span></div><span>42 territorier · 6 verdensdeler</span></div><div id="continentLegend" class="continent-legend"></div></section><aside class="panel" id="panel"></aside></div></main><div class="toast hidden" id="toast" role="status"></div><div class="modal hidden" id="rules"><div class="modalbox"><h2>Slik spiller du Nordhavn</h2><ul><li>2–6 spillere får automatisk fordelt 42 territorier, med to soldater i hvert.</li><li>Hver tur får du minst tre nye soldater, ellers én per tre territorier. Kontroller en hel verdensdel for ekstra soldater.</li><li>Angrip naboterritorier eller kryss stiplede sjøveier. Angriper kaster inntil tre terninger (én soldat må stå igjen); forsvarer inntil to automatisk. Høyeste kast sammenlignes parvis. Forsvarer vinner ved likt.</li><li>Ved erobring flyttes angrepsstyrken inn. Du kan deretter flytte flere soldater inn.</li><li>Gå til troppeflytting når du vil avslutte angrepene. Du kan gå tilbake til angrep før du faktisk flytter tropper. Du kan foreta én troppeflytting mellom to egne, sammenhengende territorier før du avslutter turen.</li><li>Vinn først når du kontrollerer alle 42 territorier. Hovedborgene gir ikke automatisk seier.</li></ul><p class="subtle">Et selvstendig strategispill med 42 egne regioner og eget verdenskart. Geografisk grunnlag: Natural Earth (public domain).</p><button class="primary" id="closeRules">Lukk</button></div></div><script src="/game.js"></script></body></html>`;
 function browser(){
 'use strict';
 const $=id=>document.getElementById(id);
 const html=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state=null,mode=null,room='',key='',selected=-1,target=-1,busy=false,view='home',zoom=null,pollBusy=false,toastTimer,localCount=2,localNames=[],onlineName='',joinCode=new URLSearchParams(location.search).get('room')||'',diceChoice=3,qty=1,moved=0;
+let state=null,mode=null,room='',key='',selected=-1,target=-1,busy=false,view='home',zoom=null,pollBusy=false,toastTimer,localCount=2,localNames=[],onlineName='',joinCode=new URLSearchParams(location.search).get('room')||'',diceChoice=3,qty=1,moved=0,mobileAdvanceOpen=false;
+let cameraZoom=1,cameraX=800,cameraY=385,mapRegion='world',suppressMapClickUntil=0,mobileWasActive=false;
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3500)}
 function storeLocal(){if(mode==='local')localStorage.setItem('nordhavn-local-world42',JSON.stringify(state));if(mode==='online')localStorage.setItem('nordhavn-room-world42',JSON.stringify({room,key}));}
 
@@ -126,13 +219,92 @@ function mapSvg(){
  }
  return '<svg viewBox="0 0 1600 770" xmlns="http://www.w3.org/2000/svg" aria-label="Interaktivt verdenskart">'+lines+coast+areas+labels+'<g transform="translate(80 650)" opacity=".75" fill="#dfc896" stroke="#dfc896"><circle r="30" fill="none" stroke-width=".7"/><circle r="22" fill="none" stroke-width=".5"/><path d="M0 -39 L6 -5 L39 0 L6 5 L0 39 L-6 5 L-39 0 L-6 -5Z" fill="none" stroke-width="1.4"/><path d="M0 -39 L6 -5 L0 0Z M39 0 L6 5 L0 0Z M0 39 L-6 5 L0 0Z M-39 0 L-6 -5 L0 0Z" stroke="none"/><text x="0" y="-45" text-anchor="middle" font-size="14">N</text></g></svg>';
 }
-function mapRender(){const m=$('map');m.dataset.phase=playable()?state.phase:'';m.innerHTML=mapSvg();if(zoom!==null)m.style.width=zoom+'px';}
+const MOBILE_QUERY='(max-width:760px), (max-width:1000px) and (orientation:landscape) and (pointer:coarse)';
+function mobileGame(){return state?.status==='playing'&&typeof matchMedia==='function'&&matchMedia(MOBILE_QUERY).matches;}
+function cameraBase(){let v=$('viewport'),w=Math.max(1,v.clientWidth||360),h=Math.max(1,v.clientHeight||240),a=w/h;return a>=1600/770?{w:770*a,h:770}:{w:1600,h:1600/a};}
+function cameraBox(){
+ const base=cameraBase(),w=base.w/cameraZoom,h=base.h/cameraZoom;
+ cameraX=w>=1600?800:Math.max(w/2,Math.min(1600-w/2,cameraX));
+ cameraY=h>=770?385:Math.max(h/2,Math.min(770-h/2,cameraY));
+ return {x:cameraX-w/2,y:cameraY-h/2,w,h};
+}
+function applyCamera(){if(!mobileGame())return;let svg=$('map').querySelector?.('svg');if(!svg)return;const q=cameraBox();svg.setAttribute('viewBox',[q.x,q.y,q.w,q.h].join(' '));}
+function updateMapRegion(){const sel=$('mapRegion');if(sel)sel.value=mapRegion;}
+function setCamera(z,x=800,y=385,region='custom'){cameraZoom=Math.max(1,Math.min(8,z));cameraX=x;cameraY=y;mapRegion=cameraZoom===1?'world':region;applyCamera();updateMapRegion();}
+function fitMobile(){setCamera(1,800,385,'world');}
+function fitPoints(ids,fullRegion=false,region='custom'){
+ if(!ids.length)return fitMobile();let xs=[],ys=[];
+ for(const id of ids){const r=REGIONS[id];if(!r)continue;xs.push(r.x,r.ax);ys.push(r.y,r.ay);
+  if(fullRegion){const pairs=r.path.match(/[-+]?\d*\.?\d+,[-+]?\d*\.?\d+/g)||[];for(const pair of pairs){const [x,y]=pair.split(',').map(Number);if(Number.isFinite(x)&&Number.isFinite(y)){xs.push(x);ys.push(y);}}}
+ }
+ if(!xs.length)return fitMobile();
+ const pad=fullRegion?34:92,x1=Math.min(...xs)-pad,x2=Math.max(...xs)+pad,y1=Math.min(...ys)-pad,y2=Math.max(...ys)+pad,base=cameraBase();
+ const z=Math.min(base.w/Math.max(220,x2-x1),base.h/Math.max(160,y2-y1));
+ setCamera(z,(x1+x2)/2,(y1+y2)/2,region);
+}
+function focusSelection(){
+ if(selected<0){let gi=state?.lands?.findIndex((t,i)=>t.owner===me()&&t.armies>1)??-1;if(gi<0)return fitMobile();return fitPoints([gi,...REGIONS[gi].neighbors]);}
+ if(target>=0)return fitPoints([selected,target]);
+ if(state.phase==='attack')return fitPoints([selected,...REGIONS[selected].neighbors]);
+ if(state.phase==='fortify')return fitPoints(GROUPS[REGIONS[selected].group].ids);
+ return fitPoints([selected,...REGIONS[selected].neighbors]);
+}
+function refreshMobileLayout(){
+ const active=!!mobileGame();document.body?.classList.toggle('mobile-game',active);
+ if(active&&!mobileWasActive){cameraZoom=1;cameraX=800;cameraY=385;mapRegion='world';updateMapRegion();}
+ mobileWasActive=active;
+}
+function mapRender(){const m=$('map');m.dataset.phase=playable()?state.phase:'';m.innerHTML=mapSvg();
+ if(mobileGame()){m.style.width='';applyCamera();if(typeof requestAnimationFrame==='function')requestAnimationFrame(applyCamera);}
+ else if(zoom!==null)m.style.width=zoom+'px';
+}
+
 function playerRows(){return state.players.map((p,i)=>{let ct=state.lands.length?ownerCount(state,i):0,armies=state.lands.filter(t=>t.owner===i).reduce((a,t)=>a+t.armies,0);let active=state.status==='playing'&&state.turn===i;return '<div class="player '+(active?'active':'')+'"><i class="pcolor" style="background:'+COLORS[i]+'"></i><span class="playername">'+html(p.name)+(mode==='online'&&state.me===i?' (du)':'')+'</span><span class="pmeta">'+(state.status==='lobby'?(i===state.host?'Vert':'Klar'):(ct+' områder<br>'+armies+' soldater'))+'</span></div>'}).join('')}
 function phaseTrack(){const track=$('phaseTrack'),show=state?.status==='playing';track.classList.toggle('hidden',!show);if(!show){track.innerHTML='';return;}
  const stages=[{key:'reinforce',label:'Plassering',icon:'＋'},{key:'attack',label:'Angrep',icon:'⚔'},{key:'fortify',label:'Troppeflytting',icon:'⇄'}],index=state.phase==='end'?2:stages.findIndex(q=>q.key===state.phase);
  track.innerHTML=stages.map((q,i)=>{const cur=i===index,done=i<index||(cur&&state.phase==='end');const status=done?'Ferdig':cur?(playable()?'Pågår':'Spiller nå'):'Venter';return '<div data-stage="'+q.key+'" class="phase-tile '+(cur?'current ':'')+(done?'complete':'')+'" '+(cur?'aria-current="step"':'')+'><span class="phase-symbol" aria-hidden="true">'+(done?'✓':q.icon)+'</span><span class="phase-text"><span class="phase-label">'+q.label+'</span><span class="phase-status">'+status+'</span></span></div>';}).join('');}
+function mobileTerritorySelect(id,label,ids,value,placeholder){
+ return '<label>'+label+'<select id="'+id+'" aria-label="'+label+'" '+(ids.length?'':'disabled')+'><option value="">'+html(placeholder)+'</option>'+ids.map(i=>'<option value="'+i+'" '+(i===value?'selected':'')+'>'+html(territoryName(i))+' · '+units(i)+'</option>').join('')+'</select></label>';
+}
+function mAmount(max){
+ qty=Math.max(1,Math.min(qty,max));return '<div class="m-qty"><button class="m-mini" data-action="mQtyDown" data-max="'+max+'" aria-label="Én soldat mindre" '+(qty<=1?'disabled':'')+'>−</button><output id="mQtyLabel" class="m-qty-output">'+qty+'</output><input type="range" id="mobileQty" min="1" max="'+max+'" value="'+qty+'" aria-label="Antall soldater"><button class="m-mini" data-action="mQtyUp" data-max="'+max+'" aria-label="Én soldat mer" '+(qty>=max?'disabled':'')+'>+</button><button class="m-mini" data-action="maxQty" data-max="'+max+'">Maks</button></div>';
+}
+function mButton(action,label,enabled=true,cls='m-action'){return '<button class="'+cls+'" data-action="'+action+'" '+(enabled?'':'disabled')+'>'+label+'</button>';}
+function mResult(){
+ if(!state.last)return '';let l=state.last,face=n=>['','⚀','⚁','⚂','⚃','⚄','⚅'][n],a=l.ad.map(face).join(''),d=l.dd.map(face).join('');
+ return '<div class="m-result"><strong>'+html(territoryName(l.b))+(l.captured?' erobret':'')+'</strong><span class="m-dicefaces" aria-label="Angrep '+l.ad.join(', ')+'; forsvar '+l.dd.join(', ')+'">'+a+' / '+d+'</span><span>Tap '+l.al+' / '+l.dl+'</span></div>';
+}
+function mobilePanel(){
+ if(!playable())return '<div class="mobile-controls"><div class="m-title"><strong>Avventer trekk</strong></div><p class="m-wait">Vent mens '+html(state.players[state.turn].name)+' spiller.</p></div>';
+ let body='<div class="mobile-controls">',ownIds=REGIONS.filter(r=>own(r.id)).map(r=>r.id),sources=ownIds.filter(i=>state.phase==='reinforce'||(units(i)>1&&(state.phase==='attack'?REGIONS[i].neighbors.some(j=>!own(j)):REGIONS[i].neighbors.some(j=>own(j)))));
+ if(state.phase==='reinforce'){
+  body+='<div class="m-title"><strong>Plasser soldater</strong><small><b>'+state.reserve+'</b> igjen</small></div><div class="m-fields single">'+mobileTerritorySelect('mobileSource','Eget område',sources,selected,'Velg område')+'</div>';
+  body+=mAmount(state.reserve)+'<div class="m-row">'+mButton('reinforce','Plasser '+qty+' soldat'+(qty===1?'':'er'),selected>=0&&own(selected))+'</div>';
+ }else if(state.phase==='attack'){
+  let targets=selected>=0&&own(selected)&&units(selected)>1?REGIONS[selected].neighbors.filter(i=>!own(i)):[],ready=targets.includes(target);
+  body+='<div class="m-title"><strong>Angrip fienden</strong><small>Velg fra og mål</small></div><div class="m-fields">'+mobileTerritorySelect('mobileSource','Angrip fra',sources,selected,'Velg område')+mobileTerritorySelect('mobileTarget','Fiendtlig mål',targets,target,selected<0?'Velg fra først':'Velg mål')+'</div>';
+  let max=selected>=0&&own(selected)?Math.max(1,Math.min(3,units(selected)-1)):3;
+  diceChoice=Math.max(1,Math.min(diceChoice,max));
+  body+='<div class="m-row"><label class="m-dice" aria-label="Angrepsterninger"><select id="mobileDice" aria-label="Angrepsterninger">'+Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'" '+(diceChoice===i+1?'selected':'')+'>'+(i+1)+' 🎲</option>').join('')+'</select></label>'+mButton('attack','⚔ Kast terningene',ready)+'</div>';
+  body+=mResult();
+  if(state.advance&&units(state.advance.from)>1){
+   body+='<div class="m-advance"><span>'+html(territoryName(state.advance.to))+' · '+units(state.advance.to)+' soldater</span>'+mButton('toggleMobileAdvance',mobileAdvanceOpen?'Lukk':'Flytt flere inn',true,'m-next')+'</div>';
+   if(mobileAdvanceOpen)body+=mAmount(units(state.advance.from)-1)+'<div class="m-row">'+mButton('advance','Flytt '+qty+' inn')+'</div>';
+  }
+  body+='<div class="m-row">'+mButton('fortifyPhase','Avslutt angrep · flytt tropper',true,'m-next')+'</div>';
+ }else if(state.phase==='fortify'){
+  let targets=selected>=0&&own(selected)&&units(selected)>1?ownIds.filter(i=>i!==selected&&canTravel(state,me(),selected,i)):[],ready=targets.includes(target);
+  body+='<div class="m-title"><strong>Flytt tropper</strong><small>Én flytting</small></div><div class="m-fields">'+mobileTerritorySelect('mobileSource','Flytt fra',sources,selected,'Velg område')+mobileTerritorySelect('mobileTarget','Flytt til',targets,target,selected<0?'Velg fra først':'Velg mål')+'</div>';
+  if(selected>=0&&own(selected)&&units(selected)>1)body+=mAmount(units(selected)-1);
+  body+='<div class="m-row">'+mButton('fortify','Bekreft flytting',ready)+'</div><div class="m-row">'+mButton('backToAttack','Tilbake til angrep',true,'m-back')+mButton('end','Avslutt turen',true,'m-end')+'</div>';
+ }else{
+  body+='<div class="m-title"><strong>Troppeflytting ferdig</strong></div><div class="m-row">'+mButton('end','Avslutt turen',true,'m-end')+'</div>';
+ }
+ if(state.log.length)body+='<details class="m-log"><summary>Siste hendelser</summary>'+state.log.slice(0,5).map(l=>'<div>'+html(l)+'</div>').join('')+'</details>';
+ return body+'</div>';
+}
 function render(){
- mapRender();phaseTrack();$('continentLegend').innerHTML=GROUPS.map(g=>'<span><i class="continent-dot" style="background:'+g.color+'"></i>'+html(g.n)+' +'+g.bonus+'</span>').join('');let p=$('panel'),g=$('gamebar');p.dataset.phase=state?.status==='playing'?state.phase:'';g.classList.toggle('hidden',!state||state.status==='lobby');$('leave').classList.toggle('hidden',!state&&view==='home');
+ refreshMobileLayout();mapRender();phaseTrack();$('continentLegend').innerHTML=GROUPS.map(g=>'<span><i class="continent-dot" style="background:'+g.color+'"></i>'+html(g.n)+' +'+g.bonus+'</span>').join('');let p=$('panel'),g=$('gamebar');p.dataset.phase=state?.status==='playing'?state.phase:'';g.classList.toggle('hidden',!state||state.status==='lobby');$('leave').classList.toggle('hidden',!state&&view==='home');
  $('connection').textContent=mode==='online'?'● Spillrom '+room:mode==='local'?'● Lokal modus':'';
  if(!state){$('eyebrow').textContent='Felttog over seks verdensdeler';$('heading').textContent='Erobre verden';$('subtitle').textContent='Samle hæren. Kryss havet. Ta kontroll over verden.';
  if(view==='local'){p.innerHTML='<h2>Spill på én enhet</h2><p>Bytt på å spille på samme mobil, nettbrett eller PC.</p><label class="field">Antall spillere<select id="localCount">'+[2,3,4,5,6].map(n=>'<option '+(n===localCount?'selected':'')+'>'+n+'</option>').join('')+'</select></label><div class="localnames">'+Array.from({length:localCount},(_,i)=>'<label class="field"><i class="pcolor" style="display:inline-block;background:'+COLORS[i]+'"></i> Spiller '+(i+1)+'<input data-localname="'+i+'" value="'+html(localNames[i]||'')+'" placeholder="'+PLAYER_NAMES[i]+'" maxlength="24"></label>').join('')+'</div><button class="primary" data-action="start-local">Start felttoget</button><button class="secondary" data-action="home">Tilbake</button>';return;}
@@ -170,13 +342,14 @@ function render(){
  if(mode==='local'&&playable())body+='<p class="note">Lokal modus: Gi enheten videre når turen er ferdig.</p>';
  if(state.last){const l=state.last;const dice=(nums,cl)=>nums.map(n=>'<span class="dice '+cl+'" aria-label="'+n+'">'+['','⚀','⚁','⚂','⚃','⚄','⚅'][n]+'</span>').join('');body+='<div class="rollcard"><h3>'+html(territoryName(l.b))+(l.captured?' erobret!':' – kampresultat')+'</h3><div class="dice-row"><div><small>Angrep</small><br>'+dice(l.ad,'attack')+'</div><div><small>Forsvar</small><br>'+dice(l.dd,'defense')+'</div></div><div class="losses"><span>Tap: '+l.al+'</span><span>Tap: '+l.dl+'</span></div></div>';}
  if(state.log.length)body+='<div class="log"><div class="eyebrow">Siste hendelser</div>'+state.log.slice(0,6).map(l=>'<div>'+html(l)+'</div>').join('')+'</div>';
- p.innerHTML=body;
+ p.innerHTML='<div class="desktop-panel">'+body+'</div>'+mobilePanel();
+ if(mobileGame()&&typeof requestAnimationFrame==='function')requestAnimationFrame(applyCamera);
 }
 function amountControl(max,label){qty=Math.max(1,Math.min(qty,max));return '<label class="field">'+label+' · <strong id="qtyLabel">'+qty+'</strong><input class="quantity" type="range" min="1" max="'+max+'" value="'+qty+'" id="quantity"></label><div class="actions"><button class="small" data-action="minQty">1</button><button class="small" data-action="maxQty" data-max="'+max+'">Maks '+max+'</button></div>';}
 async function request(path,body){let resp=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','x-player-key':key},body:body?JSON.stringify(body):undefined,cache:'no-store'});let j=await resp.json();if(!resp.ok)throw Error(j.error||'Noe gikk galt.');return j}
-function clearSelection(){selected=-1;target=-1;qty=1;diceChoice=3;}
+function clearSelection(){selected=-1;target=-1;qty=1;diceChoice=3;mobileAdvanceOpen=false;}
 async function update(act){if(busy)return;busy=true;try{let oldPhase=state.phase,oldTurn=state.turn;if(mode==='local'){let copy=structuredClone(state);apply(copy,copy.turn,act);state=copy;}else{let r=await request('/api/'+room,act);state=r.state;}if(oldPhase!==state.phase||oldTurn!==state.turn||act.type==='start'||act.type==='fortify'){clearSelection()}else if(act.type==='attack'&&state.last?.captured){selected=state.last.b;target=-1;qty=1;}else if(act.type==='reinforce')qty=1;
- if(act.type==='attack')diceChoice=3;storeLocal();render();if(act.type==='attack'&&state.last?.captured)toast(territoryName(state.last.b)+' erobret!');}
+ if(act.type==='attack'){diceChoice=3;mobileAdvanceOpen=false;}if(act.type==='advance')mobileAdvanceOpen=false;storeLocal();render();if(act.type==='attack'&&state.last?.captured)toast(territoryName(state.last.b)+' erobret!');}
  catch(e){toast(e.message)}finally{busy=false;}}
 function select(id){
  if(!state||!state.lands.length){let r=REGIONS[id];toast(r.name+' · '+GROUPS[r.group].n+(r.capital?' · Hovedborg':''));return;}
@@ -186,10 +359,29 @@ function select(id){
  else if(state.phase==='fortify'){if(!own(id)){toast('Du kan bare flytte mellom egne områder.');return;}if(selected>=0&&id!==selected&&own(selected)&&units(selected)>1&&canTravel(state,me(),selected,id)){target=id;qty=1;}else{selected=id;target=-1;qty=1;}}
  render();
 }
-$('map').addEventListener('click',e=>{let g=e.target.closest('[data-id]');if(g)select(Number(g.dataset.id))});
+$('map').addEventListener('click',e=>{if(Date.now()<suppressMapClickUntil)return;let g=e.target.closest('[data-id]');if(g)select(Number(g.dataset.id))});
 $('map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){let g=e.target.closest('[data-id]');if(g){e.preventDefault();select(Number(g.dataset.id))}}});
-$('panel').addEventListener('input',e=>{let t=e.target;if(t.id==='name')onlineName=t.value;if(t.id==='joinCode')joinCode=t.value;if(t.dataset.localname!==undefined)localNames[Number(t.dataset.localname)]=t.value;if(t.id==='quantity'){qty=Number(t.value);$('qtyLabel').textContent=qty;const btn=$('panel').querySelector('[data-action="reinforce"],[data-action="advance"]');if(btn)btn.textContent=(btn.dataset.action==='reinforce'?'Plasser ':'Flytt ')+qty+' soldat'+(qty===1?'':'er')+(btn.dataset.action==='advance'?' inn':'');}});
-$('panel').addEventListener('change',e=>{let t=e.target;if(t.id==='localCount'){localCount=Number(t.value);render()}if(t.id==='diceChoice')diceChoice=Number(t.value)});
+function selectMobileSource(value){
+ if(value===''){clearSelection();render();return;}
+ const i=Number(value);if(!playable()||!own(i)||(state.phase!=='reinforce'&&units(i)<2))return;
+ selected=i;target=-1;qty=1;diceChoice=3;mobileAdvanceOpen=false;render();
+ // Focus the selected area automatically on a phone; Hele always restores the world.
+ if(mobileGame())focusSelection();
+}
+function selectMobileTarget(value){
+ if(value===''){target=-1;render();return;}
+ const i=Number(value);if(!playable()||selected<0||!own(selected))return;
+ if(state.phase==='attack'&&(!REGIONS[selected].neighbors.includes(i)||own(i)))return;
+ if(state.phase==='fortify'&&(!own(i)||i===selected||!canTravel(state,me(),selected,i)))return;
+ target=i;qty=1;render();if(mobileGame())focusSelection();
+}
+function updateMobileQty(value,max){qty=Math.max(1,Math.min(Number(value)||1,Number(max)||1));const output=$('mQtyLabel');if(output)output.textContent=qty;const range=$('mobileQty');if(range)range.value=qty;
+ const panel=$('panel');let button=panel.querySelector?.('.mobile-controls [data-action="reinforce"],.mobile-controls [data-action="advance"]');
+ if(button)button.textContent=button.dataset.action==='reinforce'?'Plasser '+qty+' soldat'+(qty===1?'':'er'):'Flytt '+qty+' inn';
+ const down=panel.querySelector?.('.mobile-controls [data-action="mQtyDown"]'),up=panel.querySelector?.('.mobile-controls [data-action="mQtyUp"]');if(down)down.disabled=qty<=1;if(up)up.disabled=qty>=max;
+}
+$('panel').addEventListener('input',e=>{let t=e.target;if(t.id==='mobileQty'){updateMobileQty(t.value,t.max);return;}if(t.id==='name')onlineName=t.value;if(t.id==='joinCode')joinCode=t.value;if(t.dataset.localname!==undefined)localNames[Number(t.dataset.localname)]=t.value;if(t.id==='quantity'){qty=Number(t.value);$('qtyLabel').textContent=qty;const btn=$('panel').querySelector('[data-action="reinforce"],[data-action="advance"]');if(btn)btn.textContent=(btn.dataset.action==='reinforce'?'Plasser ':'Flytt ')+qty+' soldat'+(qty===1?'':'er')+(btn.dataset.action==='advance'?' inn':'');}});
+$('panel').addEventListener('change',e=>{let t=e.target;if(t.id==='localCount'){localCount=Number(t.value);render()}if(t.id==='diceChoice'||t.id==='mobileDice')diceChoice=Number(t.value);if(t.id==='mobileSource')selectMobileSource(t.value);if(t.id==='mobileTarget')selectMobileTarget(t.value)});
 $('panel').addEventListener('click',async e=>{
  const btn=e.target.closest('[data-action]');if(!btn||busy)return;let action=btn.dataset.action;if(action==='home'){state=null;view='home';mode=null;clearSelection();render();return}
  if(action==='local'){view='local';render();return}
@@ -197,11 +389,43 @@ $('panel').addEventListener('click',async e=>{
  if(action==='resume-local'){try{state=JSON.parse(localStorage.getItem('nordhavn-local-world42'));mode='local';const reopened=repairEarlyVictory(state);clearSelection();if(reopened)storeLocal();render();if(reopened)toast('Spillet fortsetter! Alle 42 territorier må erobres.')}catch(e){toast('Kunne ikke gjenoppta spillet.')}return}
  if(['create','join','resume'].includes(action)){busy=true;btn.disabled=true;try{mode='online';if(action==='resume'){let s=JSON.parse(localStorage.getItem('nordhavn-room-world42'));room=s.room;key=s.key;let r=await request('/api/'+room);state=r.state;}else{key='';let r=await request(action==='create'?'/api/create':'/api/'+joinCode.trim(),{name:onlineName,type:'join'});room=r.code;key=r.key;state=r.state;}clearSelection();storeLocal();render()}catch(e){mode=null;toast(e.message);btn.disabled=false;}finally{busy=false;}return;}
  if(action==='copy'){let url=new URL(location.href);url.searchParams.set('room',room);try{await navigator.clipboard.writeText(url.toString());toast('Invitasjonslenken er kopiert.')}catch(e){toast('Spillkode: '+room);}return;}
+ if(action==='toggleMobileAdvance'){mobileAdvanceOpen=!mobileAdvanceOpen;qty=1;render();return;}
+ if(action==='mQtyDown'||action==='mQtyUp'){updateMobileQty(qty+(action==='mQtyUp'?1:-1),Number(btn.dataset.max));return;}
  if(action==='minQty'||action==='maxQty'){qty=action==='minQty'?1:Number(btn.dataset.max);render();return;}
  let payload={type:action,a:selected,b:target,n:qty};if(action==='attack')payload.dice=diceChoice;if(action==='advance'){payload.a=state.advance.from;payload.b=state.advance.to;}await update(payload);
 });
 $('help').onclick=()=>$('rules').classList.remove('hidden');$('closeRules').onclick=()=>$('rules').classList.add('hidden');$('leave').onclick=()=>{state=null;mode=null;view='home';clearSelection();render();};
-$('fit').onclick=()=>{zoom=$('viewport').clientWidth;$('map').style.width=zoom+'px';$('viewport').scrollLeft=0};$('plus').onclick=()=>{zoom=Math.min(2000,Math.max($('map').offsetWidth,$('viewport').clientWidth)*1.25);$('map').style.width=zoom+'px'};$('minus').onclick=()=>{zoom=Math.max($('viewport').clientWidth,$('map').offsetWidth/1.25);$('map').style.width=zoom+'px'};
+$('mapRegion').innerHTML='<option value="world">Hele verden</option>'+GROUPS.map((g,i)=>'<option value="'+i+'">'+html(g.n)+' (+'+g.bonus+')</option>').join('')+'<option value="custom" disabled>Zoomet kart</option>';
+$('mapRegion').addEventListener('change',e=>{const value=e.target.value;if(value==='world')fitMobile();else if(value!=='custom')fitPoints(GROUPS[Number(value)].ids,true,value);});
+$('mapFocus').onclick=()=>{if(mobileGame())focusSelection();};
+$('fit').onclick=()=>{if(mobileGame())return fitMobile();zoom=$('viewport').clientWidth;$('map').style.width=zoom+'px';$('viewport').scrollLeft=0};
+$('plus').onclick=()=>{if(mobileGame())return setCamera(cameraZoom*1.45,cameraX,cameraY);zoom=Math.min(2000,Math.max($('map').offsetWidth,$('viewport').clientWidth)*1.25);$('map').style.width=zoom+'px'};
+$('minus').onclick=()=>{if(mobileGame())return setCamera(cameraZoom/1.45,cameraX,cameraY);zoom=Math.max($('viewport').clientWidth,$('map').offsetWidth/1.25);$('map').style.width=zoom+'px'};
+const pointers=new Map();let drag=null,pinch=null,didMove=false;
+function mapPoint(px,py,box){const r=$('viewport').getBoundingClientRect(),scale=Math.min(r.width/box.w,r.height/box.h);return {x:box.x+(px-r.left-(r.width-box.w*scale)/2)/scale,y:box.y+(py-r.top-(r.height-box.h*scale)/2)/scale};}
+function pointPair(){const [a,b]=Array.from(pointers.values());return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};}
+const viewport=$('viewport');
+viewport.addEventListener('pointerdown',e=>{
+ if(!mobileGame())return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1){const box=cameraBox();drag={x:e.clientX,y:e.clientY,cx:cameraX,cy:cameraY,scale:Math.min(viewport.clientWidth/box.w,viewport.clientHeight/box.h)};didMove=false;pinch=null;}
+ if(pointers.size===2){const q=pointPair();pinch={distance:q.d,zoom:cameraZoom,anchor:mapPoint(q.x,q.y,cameraBox())};didMove=true;}
+});
+viewport.addEventListener('pointermove',e=>{
+ if(!mobileGame()||!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2&&pinch){
+  const q=pointPair(),z=Math.max(1,Math.min(8,pinch.zoom*q.d/pinch.distance)),base=cameraBase(),cx=pinch.anchor.x,cy=pinch.anchor.y,r=viewport.getBoundingClientRect(),w=base.w/z,h=base.h/z,scale=Math.min(r.width/w,r.height/h);
+  setCamera(z,cx-(q.x-r.left-r.width/2)/scale,cy-(q.y-r.top-r.height/2)/scale);didMove=true;e.preventDefault();
+ }else if(pointers.size===1&&drag){
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)didMove=true;
+  if(didMove&&cameraZoom>1){setCamera(cameraZoom,drag.cx-dx/drag.scale,drag.cy-dy/drag.scale);e.preventDefault();}
+ }
+});
+function endPointer(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(didMove)suppressMapClickUntil=Date.now()+450;if(pointers.size===1){const [q]=pointers.values(),box=cameraBox();drag={x:q.x,y:q.y,cx:cameraX,cy:cameraY,scale:Math.min(viewport.clientWidth/box.w,viewport.clientHeight/box.h)};pinch=null;}else if(!pointers.size){drag=null;pinch=null;didMove=false;}}
+viewport.addEventListener('pointerup',endPointer);viewport.addEventListener('pointercancel',endPointer);
+if(typeof window!=='undefined')window.addEventListener('resize',()=>{const wasMobile=mobileWasActive;refreshMobileLayout();if(wasMobile!==mobileWasActive)mapRender();else if(mobileGame())applyCamera();else if(zoom===null)$('map').style.width='';});
+
 async function pollRoom(force=false){if(mode!=='online'||!state||busy||pollBusy||document.hidden||state.status==='finished'||(!force&&state.status==='playing'&&state.turn===state.me))return;pollBusy=true;const thisRoom=room;try{let r=await request('/api/'+room);if(mode!=='online'||room!==thisRoom||busy)return;if(JSON.stringify(state)!==JSON.stringify(r.state)){let old=state;state=r.state;if(old.phase!==state.phase||old.turn!==state.turn||old.status!==state.status)clearSelection();render()}$('connection').textContent='● Spillrom '+room;}catch(e){if(mode==='online')$('connection').textContent='Forbindelsen avbrutt – prøver igjen';}finally{pollBusy=false;}}
 setInterval(()=>pollRoom(),6000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollRoom(true)});
