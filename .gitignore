@@ -1,2 +1,7 @@
 dist/
 site.tar.gz
+
+dist-vercel/
+node_modules/
+.vercel/
+.env*

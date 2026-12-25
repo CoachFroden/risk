@@ -1,9 +1,18 @@
 {
-  "name": "sites-worker-esm-starter",
+  "name": "nordhavn",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bash scripts/build.sh",
-    "validate": "node scripts/validate-artifact.mjs"
+    "build": "node scripts/build-vercel.mjs",
+    "validate": "node scripts/validate-vercel.mjs",
+    "build:cloudflare": "bash scripts/build.sh",
+    "test": "node tests/game.mjs && node tests/blob-store.mjs",
+    "validate:cloudflare": "node scripts/validate-artifact.mjs"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@vercel/blob": "3.0.1"
   }
 }

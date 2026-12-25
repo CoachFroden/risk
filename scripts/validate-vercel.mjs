@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFile,stat} from 'node:fs/promises';
+import {Script} from 'node:vm';
+const root=new URL('../dist-vercel/',import.meta.url);
+const html=await readFile(new URL('index.html',root),'utf8');
+assert(html.includes('Verdenskart')&&html.includes('/game.js'));
+const js=await readFile(new URL('game.js',root),'utf8');
+new Script(js);
+assert((await stat(new URL('sea.webp',root))).size>1000);
+assert.equal((await readFile(new URL('sea.webp',root))).subarray(0,4).toString(),'RIFF');
+console.log('Vercel static assets validated.');

@@ -34,3 +34,11 @@ Worker trenger en Cloudflare D1-database med binding `DB` og migrasjonen i `driz
 Ved bytte fra det tidligere fantasikartet må spillere opprette nye spillrom. Gamle rom blir ikke automatisk endret.
 
 Geografisk grunnlag: [Natural Earth](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/), offentlig eiendom. Spillregioner og visuell utforming er originale og er ikke et offisielt kommersielt brettspillkart.
+
+### Vercel (GitHub-import)
+
+Repoet kan importeres direkte i Vercel. Byggkommandoen er `npm run build`, utmappen er `dist-vercel`, og `vercel.json` ruter spill-API til Vercel Functions. Ingen Cloudflare-konfigurasjonsfil kreves for denne byggingen.
+
+For spillrom, koble en **privat Vercel Blob-store** til prosjektet under Storage (Vercel legger inn `BLOB_READ_WRITE_TOKEN` eller OIDC-konfigurasjon automatisk). Spillerdata lagres privat, og samtidige trekk beskyttes med ETag. Uten lagring fungerer lokal modus, men ikke spillrom på flere enheter.
+
+Hobby-planens kvoter kan begrense antall lange flerspillerøkter; klienten sjekker bare spillrommet når det er nødvendig, omtrent hvert sjette sekund. Ved mye bruk anbefales en dedikert database.

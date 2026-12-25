@@ -30,15 +30,25 @@ function apply(s,p,act){if(act.type==='start'){if(p!==s.host)fail('Bare verten k
 function safe(s,me){return {...s,players:s.players.map(({name},i)=>({name,id:i})),me};}
 function cleanName(n){n=String(n||'').trim().slice(0,24);if(!n)fail('Skriv inn navnet ditt.');return n}
 function response(obj,status=200){return new Response(JSON.stringify(obj),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}})}
-async function api(req,env,url){const method=req.method,code=(url.pathname.split('/')[2]||'').toUpperCase();if(!env.DB)return response({error:'Spillserveren er ikke klar.'},503);
- if(url.pathname==='/api/create'&&method==='POST'){let body=await req.json(),key=token(),s=newState(cleanName(body.name),key);for(let i=0;i<8;i++){let c=String(100000+rand(900000));let r=await env.DB.prepare('INSERT OR IGNORE INTO rooms (code, version, state) VALUES (?, 0, ?)').bind(c,JSON.stringify(s)).run();if(r.meta.changes===1)return response({code:c,key,state:safe(s,0)});}fail('Prøv å opprette rom igjen.')}
+function roomStore(env){
+ if(env?.ROOMS)return env.ROOMS;
+ if(!env?.DB)return null;
+ const db=env.DB;
+ return {
+  async create(code,state){return (await db.prepare('INSERT OR IGNORE INTO rooms (code, version, state) VALUES (?, 0, ?)').bind(code,state).run()).meta.changes===1;},
+  async get(code){return db.prepare('SELECT version,state FROM rooms WHERE code=?').bind(code).first();},
+  async update(code,state,version){return (await db.prepare('UPDATE rooms SET state=?,version=version+1 WHERE code=? AND version=?').bind(state,code,version).run()).meta.changes===1;}
+ };
+}
+async function api(req,env,url){const method=req.method,code=(url.pathname.split('/')[2]||'').toUpperCase();const rooms=roomStore(env);if(!rooms)return response({error:'Spillrom er ikke koblet til lagring ennå. Du kan bruke lokal modus.'},503);
+ if(url.pathname==='/api/create'&&method==='POST'){let body=await req.json(),key=token(),s=newState(cleanName(body.name),key);for(let i=0;i<8;i++){let c=String(100000+rand(900000));if(await rooms.create(c,JSON.stringify(s)))return response({code:c,key,state:safe(s,0)});}fail('Prøv å opprette rom igjen.')}
  if(!/^\d{6}$/.test(code))return response({error:'Ugyldig spillkode.'},400);
- const row=await env.DB.prepare('SELECT version,state FROM rooms WHERE code=?').bind(code).first();if(!row)return response({error:'Fant ikke spillrommet.'},404);let s=JSON.parse(row.state);if(s.mapVersion!==MAP_VERSION)return response({error:'Dette spillrommet bruker det gamle kartet. Opprett et nytt rom for verdenskartet.'},409);let key=req.headers.get('x-player-key')||'',me=s.players.findIndex(p=>p.key===key);
+ const row=await rooms.get(code);if(!row)return response({error:'Fant ikke spillrommet.'},404);let s=JSON.parse(row.state);if(s.mapVersion!==MAP_VERSION)return response({error:'Dette spillrommet bruker det gamle kartet. Opprett et nytt rom for verdenskartet.'},409);let key=req.headers.get('x-player-key')||'',me=s.players.findIndex(p=>p.key===key);
  if(method==='GET'){if(me<0)return response({error:'Du er ikke med i dette rommet.'},403);return response({code,state:safe(s,me)});}
  if(method!=='POST')return response({error:'Metode ikke støttet.'},405);
  let body=await req.json();if(body.type==='join'){if(s.status!=='lobby')fail('Spillet har allerede startet.');if(s.players.length>=6)fail('Rommet er fullt.');let name=cleanName(body.name);key=token();me=s.players.length;s.players.push({name,key});}
  else {if(me<0)return response({error:'Du er ikke med i dette rommet.'},403);apply(s,me,body);}
- let update=await env.DB.prepare('UPDATE rooms SET state=?,version=version+1 WHERE code=? AND version=?').bind(JSON.stringify(s),code,row.version).run();if(update.meta.changes!==1)return response({error:'Spillet ble nettopp oppdatert. Prøv igjen.'},409);
+ if(!await rooms.update(code,JSON.stringify(s),row.version))return response({error:'Spillet ble nettopp oppdatert. Prøv igjen.'},409);
  return response({code,key,state:safe(s,me)});
 }
 const SHARED='const GROUPS='+JSON.stringify(GROUPS)+';const COLORS='+JSON.stringify(COLORS)+';const PLAYER_NAMES='+JSON.stringify(PLAYER_NAMES)+';const REGIONS='+JSON.stringify(REGIONS)+';const ROUTES='+JSON.stringify(ROUTES)+';const MAP_VERSION='+JSON.stringify(MAP_VERSION)+';'+[rand,token,shuffle,fail,newState,addLog,ownerCount,income,start,canTravel,battle,apply,safe,cleanName].map(f=>f.toString()).join('\n');
@@ -153,7 +163,10 @@ $('panel').addEventListener('click',async e=>{
 });
 $('help').onclick=()=>$('rules').classList.remove('hidden');$('closeRules').onclick=()=>$('rules').classList.add('hidden');$('leave').onclick=()=>{state=null;mode=null;view='home';clearSelection();render();};
 $('fit').onclick=()=>{zoom=$('viewport').clientWidth;$('map').style.width=zoom+'px';$('viewport').scrollLeft=0};$('plus').onclick=()=>{zoom=Math.min(2000,Math.max($('map').offsetWidth,$('viewport').clientWidth)*1.25);$('map').style.width=zoom+'px'};$('minus').onclick=()=>{zoom=Math.max($('viewport').clientWidth,$('map').offsetWidth/1.25);$('map').style.width=zoom+'px'};
-setInterval(async()=>{if(mode!=='online'||!state||busy||pollBusy)return;pollBusy=true;const thisRoom=room;try{let r=await request('/api/'+room);if(mode!=='online'||room!==thisRoom||busy)return;if(JSON.stringify(state)!==JSON.stringify(r.state)){let old=state;state=r.state;if(old.phase!==state.phase||old.turn!==state.turn||old.status!==state.status)clearSelection();render()}$('connection').textContent='● Spillrom '+room;}catch(e){if(mode==='online')$('connection').textContent='Forbindelsen avbrutt – prøver igjen';}finally{pollBusy=false;}},1600);
+async function pollRoom(force=false){if(mode!=='online'||!state||busy||pollBusy||document.hidden||state.status==='finished'||(!force&&state.status==='playing'&&state.turn===state.me))return;pollBusy=true;const thisRoom=room;try{let r=await request('/api/'+room);if(mode!=='online'||room!==thisRoom||busy)return;if(JSON.stringify(state)!==JSON.stringify(r.state)){let old=state;state=r.state;if(old.phase!==state.phase||old.turn!==state.turn||old.status!==state.status)clearSelection();render()}$('connection').textContent='● Spillrom '+room;}catch(e){if(mode==='online')$('connection').textContent='Forbindelsen avbrutt – prøver igjen';}finally{pollBusy=false;}}
+setInterval(()=>pollRoom(),6000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollRoom(true)});
+
 render();
 }
 const JS=SHARED+'\n('+browser.toString()+')();';
