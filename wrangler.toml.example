@@ -1,0 +1,9 @@
+name = "nordhavn"
+main = "worker/index.js"
+compatibility_date = "2026-12-25"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nordhavn-rooms"
+database_id = "DIN-D1-ID"
+migrations_dir = "drizzle"
